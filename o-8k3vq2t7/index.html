@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבנה ארגוני קופל גרופ</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff;--red:#ff6b6b}
+body,body[data-co=kopell]{--bg:#0a1a3a;--bg2:#0e2550;--card:#102a5a;--glow:#16346d;--acc:#e2be6a;--mute:#a9b6d3;--r1:#8a6a2a;--r2:#fff3c8}
+body[data-co=mediho]{--bg:#2a1205;--bg2:#3a190a;--card:#4a220e;--glow:#7a3510;--acc:#ff8a1f;--mute:#e6c3a8;--r1:#a84400;--r2:#ffe1c4}
+body[data-co=jobbit]{--bg:#1b2632;--bg2:#233140;--card:#2b3c4f;--glow:#30506c;--acc:#62cdf2;--mute:#b7c4d1;--r1:#2f7a9c;--r2:#e8f8ff}
+:root{--line:color-mix(in srgb,var(--acc) 38%,transparent)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;--line:color-mix(in srgb,var(--acc) 38%,transparent);background:radial-gradient(1200px 700px at 50% -10%,var(--glow) 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip;min-height:100vh;transition:background-color .4s}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:500}
+.btn:hover,.btn:focus-visible{border-color:var(--acc);outline:none}
+.btn.acc{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-co="kopell">
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{position:relative;overflow:hidden}
+.top{display:flex;justify-content:center;padding:22px 20px 10px;position:relative}
+.top img{width:min(400px,78vw);height:auto;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:block}
+#edit{position:absolute;top:16px;inset-inline-end:16px;background:rgba(0,0,0,.25)}
+#edit.on{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+.tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;position:relative;padding:14px 20px 0;direction:ltr}
+.tabs button{min-height:48px;padding:8px 24px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);cursor:pointer;font-weight:700;font-size:16px;transition:background .2s}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.tabs button:hover,.tabs button:focus-visible{border-color:var(--acc);outline:none}
+.hero{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,48px);padding:18px 20px 0;position:relative}
+.hero .txt{text-align:center}
+.hero h1{font-size:clamp(30px,5.5vw,52px);font-weight:800;line-height:1.05}
+.hero h1 span{color:var(--acc);display:block;direction:ltr}
+.hero p{color:var(--mute);margin-top:12px;font-size:17px}
+.hero img{height:clamp(170px,26vw,280px);width:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));animation:pop .5s ease}
+@keyframes pop{from{transform:translateY(14px) scale(.96);opacity:0}}
+.rings{position:absolute;inset:-160px 0 auto;height:760px;pointer-events:none;opacity:.5}
+.rings div{position:absolute;left:50%;top:50%;border:1px solid var(--line);border-radius:50%;transform:translate(-50%,-50%)}
+.msg{text-align:center;color:var(--mute);padding:40px 20px}
+@media(max-width:560px){.hero{flex-direction:column-reverse;gap:6px}}
+</style>
+<header>
+  <div class="rings"><div style="width:420px;height:420px"></div><div style="width:680px;height:680px"></div><div style="width:960px;height:960px"></div></div>
+  <div class="top"><img src="logo.webp" alt="KOPELL GROUP · Jobbit · MediWho" width="1000" height="414"><button class="btn" id="edit" hidden aria-pressed="false">מצב עריכה</button></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div class="hero">
+    <div class="txt"><h1>מבנה ארגוני <span id="coname">Kopell Group</span></h1><p id="sub">לחיצה על מנהל פותחת את הצוות שלו</p></div>
+    <img id="mascot" src="m-kopell.webp" alt="" width="525" height="700">
+  </div>
+</header>
+
+<style>
+.chart{padding:10px 0 70px;position:relative}
+.tier{position:relative;margin-top:34px}
+.tier h2{display:flex;align-items:center;gap:14px;justify-content:center;color:var(--acc);font-size:15px;font-weight:500;margin-bottom:18px}
+.tier h2::before,.tier h2::after{content:"";height:1px;flex:1;max-width:220px;background:linear-gradient(90deg,transparent,var(--line))}
+.tier h2::after{transform:scaleX(-1)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.stem{width:1px;height:34px;background:var(--line);margin:0 auto -34px}
+.p{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 14px 16px;width:180px;text-align:center;position:relative;transition:transform .2s,border-color .2s}
+.p.has{cursor:pointer}
+.p.has:hover,.p.has:focus-visible{transform:translateY(-4px);border-color:var(--acc);outline:none}
+.av{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,var(--r1),var(--acc),var(--r2),var(--acc),var(--r1))}
+.av div{width:100%;height:100%;border-radius:50%;background:var(--bg) center/cover;display:grid;place-items:center;font-weight:700;font-size:26px;color:var(--acc)}
+.p h3{font-size:17px;font-weight:700;line-height:1.2}
+.p p{font-size:14px;color:var(--mute);margin-top:4px;line-height:1.3}
+.cnt{display:inline-flex;margin-top:12px;font-size:13px;color:var(--bg);background:var(--acc);border-radius:99px;padding:3px 12px;font-weight:700}
+.cnt.ghost{background:transparent;color:var(--acc);border:1px dashed var(--line)}
+.ceo .p{width:240px;padding:24px 18px 20px}
+.ceo .av{width:120px;height:120px}
+.ceo .av div{font-size:38px}
+.ceo .p h3{font-size:22px}
+.ceo .p p{color:var(--acc);font-size:16px}
+.forum .p,.mentors .p{width:160px}
+.forum .av,.mentors .av{width:68px;height:68px}
+.forum .av div,.mentors .av div{font-size:22px}
+.tools{position:absolute;top:6px;inset-inline-start:6px;display:flex;gap:4px}
+.ic{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1}
+.ic:hover,.ic:focus-visible{background:var(--acc);color:var(--bg);outline:none}
+.ic.del:hover,.ic.del:focus-visible{background:var(--red)}
+.add{border:1.5px dashed var(--line);background:transparent;display:grid;place-items:center;min-height:150px;color:var(--acc);cursor:pointer;font-weight:700}
+.add:hover,.add:focus-visible{border-color:var(--acc);outline:none}
+.add b{display:block;font-size:30px;line-height:1}
+@media(max-width:600px){.p,.forum .p,.mentors .p{width:calc(50% - 8px)}.ceo .p{width:240px}}
+</style>
+<main class="chart wrap" id="chart"><div class="msg">טוען את המבנה…</div></main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.on{display:flex}
+#fo,#co,#pc{z-index:20}
+.box{background:linear-gradient(180deg,var(--card),var(--bg));border:1px solid var(--line);border-radius:22px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:up .25s ease}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.bh{display:flex;gap:16px;align-items:center;padding:22px 22px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.bh .av{margin:0;width:72px;height:72px;flex:none}
+.bh h3{font-size:24px;font-weight:800;line-height:1.1}
+.bh p{color:var(--acc);font-size:15px}
+.x{margin-inline-start:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:22px}
+.x:hover,.x:focus-visible{background:var(--acc);color:var(--bg);outline:none}
+.bar{display:flex;gap:10px;margin:14px 22px 6px;flex-wrap:wrap}
+.q{flex:1 1 220px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.2);color:#fff;font-size:16px}
+.q:focus,.f input:focus,.f select:focus{outline:2px solid var(--acc)}
+.list{overflow:auto;padding:10px 22px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:10px}
+.e{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-inline-start:3px solid var(--acc);border-radius:12px;padding:12px 14px}
+.e b{display:block;font-size:15px;line-height:1.2}
+.e span{font-size:13px;color:var(--mute)}
+.e .tools{position:static;margin-inline-start:auto}
+.none{color:var(--mute);padding:10px 0}
+.f{padding:20px 22px 22px;display:grid;gap:14px;overflow:auto}
+.f label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.f input,.f select{padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);color:#fff;font-size:16px}
+.f select option{background:var(--bg)}
+.ph{display:flex;align-items:center;gap:14px}
+.ph .av{margin:0;flex:none}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.err{color:var(--red);font-size:14px;min-height:1em}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box">
+    <div class="bh"><div class="av"><div id="mav"></div></div><div><h3 id="mt"></h3><p id="mr"></p></div><button class="x" id="mx" aria-label="סגירה">×</button></div>
+    <div class="bar"><input class="q" id="mq" type="search" placeholder="חיפוש עובד לפי שם או תפקיד"><button class="btn acc" id="addEmp" hidden>+ הוספת עובד</button></div>
+    <div class="list" id="ml"></div>
+  </div>
+</div>
+
+<div class="ov" id="fo" role="dialog" aria-modal="true" aria-labelledby="ft">
+  <form class="box" id="ff" style="width:min(480px,100%)">
+    <div class="bh"><h3 id="ft">הוספה</h3><button type="button" class="x" id="fx" aria-label="סגירה">×</button></div>
+    <div class="f">
+      <div class="ph" id="fph"><div class="av"><div id="fav"></div></div><label style="flex:1">תמונה<input type="file" id="fimg" accept="image/*"></label></div>
+      <label>שם מלא<input id="fname" required autocomplete="off"></label>
+      <label>תפקיד<input id="frole" required autocomplete="off"></label>
+      <label id="ftierL">שכבה<select id="ftier"></select></label>
+      <p class="err" id="ferr"></p>
+      <div class="acts"><button class="btn acc" id="fsave">שמירה</button><button type="button" class="btn" id="fcancel">ביטול</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="ov" id="pc" role="dialog" aria-modal="true" aria-labelledby="pt">
+  <form class="box" id="pf" style="width:min(400px,100%)">
+    <div class="f"><h3 id="pt" style="font-size:20px">כניסה למצב עריכה</h3>
+      <label>קוד עריכה<input id="pcode" type="password" autocomplete="off" required></label>
+      <p class="err" id="perr"></p>
+      <div class="acts"><button class="btn acc">כניסה</button><button type="button" class="btn" id="pno">ביטול</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="ov" id="co" role="alertdialog" aria-modal="true" aria-labelledby="ct">
+  <div class="box" style="width:min(420px,100%)">
+    <div class="f"><h3 id="ct" style="font-size:20px"></h3><p style="color:var(--mute)" id="cd"></p>
+    <div class="acts"><button class="btn" id="cyes" style="background:var(--red);border-color:var(--red);font-weight:700">מחיקה</button><button class="btn" id="cno">ביטול</button></div></div>
+  </div>
+</div>
+
+<footer style="text-align:center;color:var(--mute);font-size:13px;padding:0 20px 30px;direction:ltr">KOPELL GROUP · Jobbit · MediWho</footer>
+
+<script>
+{
+const SB='https://rqccfpxefnedrabvyset.supabase.co',KEY='sb_publishable_dAfL_kLVDWR7U18ctbf8Pw_xUpoxkx6';
+const COS=[{k:'kopell',n:'Kopell Group'},{k:'mediho',n:'MediWho'},{k:'jobbit',n:'Jobbit'}];
+const CEO={kopell:'מנכ"ל',mediho:'בעלים ומייסד',jobbit:'מנכ"לים'};
+const TIERS=[{k:'ceo',n:'מנכ"ל'},{k:'mgmt',n:'הנהלה'},{k:'forum',n:'פורום מנהלים'},{k:'mentors',n:'מנטורים'}];
+const fillTiers=()=>{TIERS[0].n=CEO[co];const f=document.getElementById('ftier');if(f)f.innerHTML=TIERS.map(t=>`<option value="${t.k}">${t.n}</option>`).join('')};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>String(n||'').replace(/["׳']/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+const src=ph=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(ph||'')?ph:'';
+const av=p=>{const u=src(p.photo);return `<div class="av"><div${u?` style="background-image:url('${u}')"`:''}>${u?'':esc(ini(p.name))}</div></div>`};
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+
+let co=COS.some(c=>'#'+c.k===location.hash)?location.hash.slice(1):'kopell';
+let people=[],loaded=false,assets=true,editing=false,code=ss.get('orgCode')||'',unlocked=!!code;
+
+$('tabs').innerHTML=COS.map(c=>`<button role="tab" data-k="${c.k}">${esc(c.n)}</button>`).join('');
+const setCo=()=>{document.body.dataset.co=co;for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.k===co);
+  $('coname').textContent=COS.find(c=>c.k===co).n;fillTiers();const m=$('mascot');m.src='m-'+co+'.webp';m.style.animation='none';m.offsetWidth;m.style.animation=''};
+setCo();
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.k===co)return;co=b.dataset.k;history.replaceState(null,'','#'+co);setCo();render()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(COS.some(c=>c.k===h)&&h!==co){co=h;setCo();render()}});
+
+const chart=$('chart');
+const card=p=>{const h=(p.team||[]).length;const open=h||editing;
+  return `<div class="p${open?' has':''}" data-id="${esc(p.id)}" ${open?`tabindex="0" role="button" aria-label="${esc(p.name+', '+p.role)}"`:''}>
+  ${editing?`<div class="tools"><button class="ic" data-act="edit" aria-label="עריכה">✎</button><button class="ic del" data-act="del" aria-label="מחיקה">✕</button></div>`:''}
+  ${av(p)}<h3>${esc(p.name)}</h3><p>${esc(p.role)}</p>${h?`<span class="cnt">${h} עובדים</span>`:(editing?'<span class="cnt ghost">+ הוספת עובדים</span>':'')}</div>`};
+function render(){
+  if(!loaded)return;
+  const mine=people.filter(p=>p.co===co).sort((a,b)=>(a.ord||0)-(b.ord||0));
+  let html='',first=true;
+  for(const t of TIERS){
+    const l=mine.filter(p=>p.tier===t.k);
+    if(!l.length&&!editing)continue;
+    if(!first)html+='<div class="stem"></div>';first=false;
+    html+=`<section class="tier ${t.k}"><h2>${t.n}</h2><div class="row">${l.map(card).join('')}${editing?`<button class="p add" data-add="${t.k}"><span><b>+</b>הוספה ל${t.n}</span></button>`:''}</div></section>`;
+  }
+  chart.innerHTML=html||'<div class="msg">עדיין לא הוזנו אנשים לחברה זו</div>';
+  if(ov.classList.contains('on'))drawModal();
+}
+const byId=id=>people.find(p=>p.id===id);
+
+/* employees window */
+const ov=$('ov'),ml=$('ml'),mq=$('mq');
+let cur=null,lastFocus=null;
+function drawModal(){
+  const p=byId(cur);if(!p){ov.classList.remove('on');return}
+  const m=$('mav'),u=src(p.photo);m.textContent=u?'':ini(p.name);m.style.backgroundImage=u?`url('${u}')`:'';
+  $('mt').textContent=p.name;$('mr').textContent=p.role+' · '+(p.team||[]).length+' עובדים';
+  $('addEmp').hidden=!editing;
+  const t=mq.value.trim();const l=(p.team||[]).filter(e=>!t||(e.name+' '+e.role).includes(t));
+  ml.innerHTML=l.length?l.map(e=>`<div class="e" data-k="${esc(e.k)}"><div><b>${esc(e.name)}</b><span>${esc(e.role)}</span></div>${editing?`<div class="tools"><button class="ic" data-act="eedit" aria-label="עריכה">✎</button><button class="ic del" data-act="edel" aria-label="מחיקה">✕</button></div>`:''}</div>`).join(''):`<div class="none">${(p.team||[]).length?'לא נמצאו עובדים':'אין עדיין עובדים בצוות'}</div>`;
+}
+const openModal=(id,el)=>{cur=id;lastFocus=el;mq.value='';drawModal();ov.classList.add('on');$('mx').focus()};
+const closeModal=()=>{ov.classList.remove('on');lastFocus&&lastFocus.focus()};
+$('mx').addEventListener('click',closeModal);
+ov.addEventListener('click',e=>{if(e.target===ov)closeModal()});
+mq.addEventListener('input',drawModal);
+
+/* confirm */
+const coEl=$('co');let onYes=null;
+const ask=(t,d,fn)=>{$('ct').textContent=t;$('cd').textContent=d;onYes=fn;$('cyes').hidden=!fn;$('cno').textContent=fn?'ביטול':'סגירה';coEl.classList.add('on');$('cno').focus()};
+$('cno').addEventListener('click',()=>coEl.classList.remove('on'));
+const errText=e=>{const m=String(e&&e.message||e);if(/bad_code/.test(m)){unlocked=false;code='';ss.set('orgCode','');return 'קוד העריכה כבר לא תקף. יש להיכנס שוב למצב עריכה.'}if(/photo_too_large/.test(m))return 'התמונה גדולה מדי';return m};
+$('cyes').addEventListener('click',async()=>{coEl.classList.remove('on');try{await onYes()}catch(e){ask('הפעולה נכשלה',errText(e),null)}});
+
+/* edit code */
+const pc=$('pc');
+const setEditing=v=>{editing=v;const b=$('edit');b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.textContent=v?'סיום עריכה':'מצב עריכה';$('sub').textContent=v?'מצב עריכה: הוספה, עריכה ומחיקה של אנשים':'לחיצה על מנהל פותחת את הצוות שלו';render()};
+$('edit').addEventListener('click',()=>{if(editing)return setEditing(false);if(unlocked)return setEditing(true);$('pcode').value='';$('perr').textContent='';pc.classList.add('on');$('pcode').focus()});
+$('pno').addEventListener('click',()=>pc.classList.remove('on'));
+$('pf').addEventListener('submit',async e=>{e.preventDefault();
+  const c=$('pcode').value.trim();$('perr').textContent='בודק…';
+  try{if(await rpc('check_code',{code:c})===true){code=c;unlocked=true;ss.set('orgCode',c);pc.classList.remove('on');setEditing(true)}else{$('perr').textContent='הקוד שגוי';$('pcode').select()}}
+  catch(err){$('perr').textContent='אין חיבור לשרת, נסו שוב'}});
+
+/* person form */
+const fo=$('fo');let form=null,pendingImg=null;
+fillTiers();
+function openForm(f){form=f;pendingImg=null;const top=f.kind==='top';
+  $('ft').textContent=(f.data?'עריכת ':'הוספת ')+(top?'איש צוות':'עובד');
+  $('fname').value=f.data?.name||'';$('frole').value=f.data?.role||'';$('fimg').value='';$('ferr').textContent='';
+  $('ftierL').hidden=!top;$('ftier').value=f.data?.tier||f.tier||'mgmt';
+  $('fph').hidden=!top;$('fimg').closest('label').hidden=!assets;
+  setPrev(src(f.data?.photo),f.data?.name);
+  fo.classList.add('on');$('fname').focus()}
+const setPrev=(u,n)=>{const d=$('fav');d.style.backgroundImage=u?`url('${u}')`:'';d.textContent=u?'':ini(n||'')};
+const closeForm=()=>fo.classList.remove('on');
+$('fx').addEventListener('click',closeForm);$('fcancel').addEventListener('click',closeForm);
+$('fname').addEventListener('input',()=>{if(!pendingImg&&!form?.data?.photo)setPrev('',$('fname').value)});
+$('fimg').addEventListener('change',async()=>{const f=$('fimg').files[0];if(!f)return;
+  try{pendingImg=await shrink(f);setPrev(pendingImg)}catch(e){$('ferr').textContent='לא ניתן לקרוא את התמונה'}});
+function shrink(file){return new Promise((ok,bad)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,360/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};img.onerror=bad;img.src=URL.createObjectURL(file)})}
+$('ff').addEventListener('submit',async e=>{e.preventDefault();
+  const name=$('fname').value.trim(),role=$('frole').value.trim();if(!name||!role)return;
+  $('fsave').disabled=true;$('ferr').textContent='שומר…';
+  try{
+    if(form.kind==='top'){
+      const photo=pendingImg||form.data?.photo||'';
+      if(form.data)await save({...form.data,name,role,photo,tier:$('ftier').value});
+      else await save({id:uid(),co,tier:$('ftier').value,name,role,photo,ord:Date.now(),team:[]});
+    }else{
+      const p=byId(cur);const team=[...(p.team||[])];
+      if(form.data){const i=team.findIndex(x=>x.k===form.data.k);if(i>-1)team[i]={k:team[i].k,name,role}}
+      else team.push({k:uid(),name,role});
+      await save({...p,team});
+    }
+    closeForm();
+  }catch(err){$('ferr').textContent='השמירה נכשלה: '+errText(err)}
+  finally{$('fsave').disabled=false}
+});
+
+/* chart events */
+chart.addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]');if(a){openForm({kind:'top',tier:a.dataset.add});return}
+  const el=e.target.closest('.p[data-id]');if(!el)return;const p=byId(el.dataset.id);
+  const act=e.target.closest('[data-act]')?.dataset.act;
+  if(act==='edit'){openForm({kind:'top',data:p});return}
+  if(act==='del'){ask('למחוק את '+p.name+'?','יימחקו גם כל העובדים ברשימה שלו ('+(p.team||[]).length+').',()=>del(p.id));return}
+  if(el.classList.contains('has'))openModal(p.id,el);
+});
+chart.addEventListener('keydown',e=>{if(e.target.matches('.p.has')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click()}});
+ml.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const p=byId(cur);const k=b.closest('.e').dataset.k;const emp=(p.team||[]).find(x=>x.k===k);
+  if(b.dataset.act==='eedit')openForm({kind:'emp',data:emp});
+  else ask('למחוק את '+emp.name+'?','העובד יוסר מהצוות של '+p.name+'.',()=>save({...p,team:p.team.filter(x=>x.k!==k)}));
+});
+$('addEmp').addEventListener('click',()=>openForm({kind:'emp'}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(coEl.classList.contains('on'))coEl.classList.remove('on');else if(pc.classList.contains('on'))pc.classList.remove('on');else if(fo.classList.contains('on'))closeForm();else if(ov.classList.contains('on'))closeModal()});
+
+/* data */
+async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('שגיאה '+r.status));return j}
+async function load(){const r=await fetch(SB+'/rest/v1/people?select=*&order=ord.asc',{headers:{apikey:KEY}});if(!r.ok)throw new Error(r.status);
+  people=await r.json();loaded=true;$('edit').hidden=false;render()}
+const save=async p=>{await rpc('save_person',{code,p});await load()};
+const del=async id=>{await rpc('delete_person',{code,pid:id});await load()};
+load().catch(()=>{chart.innerHTML='<div class="msg">לא ניתן לטעון את המבנה כרגע. נסו לרענן את הדף.</div>'});
+setInterval(()=>{if(!document.hidden&&!fo.classList.contains('on'))load().catch(()=>{})},60000);
+}
+</script>
+</body>
+</html>
