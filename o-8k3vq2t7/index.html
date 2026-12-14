@@ -126,6 +126,12 @@ header{position:relative;overflow:hidden}
 .ph .av{margin:0;flex:none}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .err{color:var(--red);font-size:14px;min-height:1em}
+.f label.nm{position:relative}
+.sug{position:absolute;top:100%;inset-inline:0;z-index:5;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;max-height:250px;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.sug button{display:flex;gap:10px;align-items:center;width:100%;min-height:48px;padding:8px 12px;background:none;border:0;text-align:start;cursor:pointer;color:var(--ink)}
+.sug button:hover,.sug button.on{background:rgba(255,255,255,.08)}
+.sug .av{width:34px;height:34px;margin:0;padding:2px;flex:none}.sug .av div{font-size:12px}
+.sug b{display:block;font-size:15px;line-height:1.2}.sug span{font-size:12px;color:var(--mute)}
 .crop{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .crop canvas{width:170px;height:170px;border-radius:50%;background:var(--bg);border:3px solid var(--acc);touch-action:none;cursor:grab;flex:none}
 .crop canvas:active{cursor:grabbing}
@@ -150,7 +156,7 @@ header{position:relative;overflow:hidden}
     <div class="f">
       <div class="ph" id="fph"><div class="av"><div id="fav"></div></div><label style="flex:1">תמונה<input type="file" id="fimg" accept="image/*"></label></div>
       <div class="crop" id="crop" hidden><canvas id="ccv" width="320" height="320" aria-label="מיקום התמונה"></canvas><div class="cctl"><label>זום<input type="range" dir="ltr" id="czoom" min="1" max="4" step="0.01" value="1"></label><span>גררו את התמונה בתוך העיגול כדי שהפנים יהיו במרכז</span><button type="button" class="btn" id="creset">איפוס מיקום</button></div></div>
-      <label>שם מלא<input id="fname" required autocomplete="off"></label>
+      <label class="nm">שם מלא<input id="fname" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="fsug" aria-expanded="false"><div class="sug" id="fsug" role="listbox" hidden></div></label>
       <label>תפקיד<input id="frole" required autocomplete="off"></label>
       <label id="ftierL">שכבה<select id="ftier"></select></label>
       <label id="faccL">צבע מסגרת<select id="facc"><option value="">רגיל (צבע החברה)</option><option value="green">ירוק</option></select></label>
@@ -268,7 +274,7 @@ $('pf').addEventListener('submit',async e=>{e.preventDefault();
 /* person form */
 const fo=$('fo');let form=null,pendingImg=null;
 fillTiers();
-function openForm(f){form=f;pendingImg=null;cimg=null;cst=null;$('crop').hidden=true;const top=f.kind==='top';
+function openForm(f){form=f;hideSug();pendingImg=null;cimg=null;cst=null;$('crop').hidden=true;const top=f.kind==='top';
   $('ft').textContent=(f.data?'עריכת ':'הוספת ')+(top?'איש צוות':'עובד');
   $('fname').value=f.data?.name||'';$('frole').value=f.data?.role||'';$('fimg').value='';$('ferr').textContent='';
   $('ftierL').hidden=!top;$('faccL').hidden=!top;$('facc').value=f.data?.accent||'';$('ftier').value=f.data?.tier||f.tier||'mgmt';
@@ -278,7 +284,32 @@ function openForm(f){form=f;pendingImg=null;cimg=null;cst=null;$('crop').hidden=
 const setPrev=(u,n)=>{const d=$('fav');d.style.backgroundImage=u?`url('${u}')`:'';d.textContent=u?'':ini(n||'')};
 const closeForm=()=>fo.classList.remove('on');
 $('fx').addEventListener('click',closeForm);$('fcancel').addEventListener('click',closeForm);
-$('fname').addEventListener('input',()=>{if(!pendingImg&&!form?.data?.photo)setPrev('',$('fname').value)});
+$('fname').addEventListener('input',()=>{if(!pendingImg&&!form?.data?.photo)setPrev('',$('fname').value);suggest()});
+/* name suggestions */
+const sug=$('fsug');let sugList=[],sugI=-1;
+const coName=k=>(COS.find(c=>c.k===k)||{}).n||'';
+function known(){const m=new Map();
+  for(const p of people){const k=p.name.trim()+'|'+p.role.trim();const o=m.get(k);if(!o||(!src(o.photo)&&src(p.photo)))m.set(k,{name:p.name,role:p.role,photo:p.photo||'',accent:p.accent||'',where:coName(p.co)});
+    for(const e of p.team||[]){const k2=(e.name||'').trim()+'|'+(e.role||'').trim();if(!m.has(k2))m.set(k2,{name:e.name,role:e.role||'',photo:'',accent:'',where:coName(p.co)+' · אצל '+p.name})}}
+  return [...m.values()].filter(x=>x.name&&!/^שם לדוגמה$|^עובד\/ת \d+$|^חניך\/ה \d+$/.test(x.name.trim()))}
+function suggest(){const q=$('fname').value.trim();sugI=-1;
+  if(q.length<2){hideSug();return}
+  sugList=known().filter(x=>x.name.includes(q)).slice(0,8);
+  if(!sugList.length){hideSug();return}
+  const top=form&&form.kind==='top';
+  sug.innerHTML=sugList.map((x,i)=>`<button type="button" role="option" data-i="${i}">${top?av(x):''}<div><b>${esc(x.name)}</b><span>${esc([x.role,x.where].filter(Boolean).join(' · '))}</span></div></button>`).join('');
+  sug.hidden=false;$('fname').setAttribute('aria-expanded','true')}
+function hideSug(){sug.hidden=true;$('fname').setAttribute('aria-expanded','false')}
+function pickSug(i){const x=sugList[i];if(!x)return;$('fname').value=x.name;$('frole').value=x.role;
+  if(form.kind==='top'){if(src(x.photo)){pendingImg=x.photo;setPrev(src(x.photo))}else setPrev('',x.name);$('facc').value=x.accent||''}
+  hideSug();$('frole').focus()}
+sug.addEventListener('pointerdown',e=>e.preventDefault());
+sug.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickSug(+b.dataset.i)});
+$('fname').addEventListener('blur',()=>setTimeout(hideSug,120));
+$('fname').addEventListener('keydown',e=>{if(sug.hidden)return;const bs=[...sug.children];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugI=(sugI+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===sugI));bs[sugI].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'&&sugI>-1){e.preventDefault();pickSug(sugI)}
+  else if(e.key==='Escape'){e.stopPropagation();hideSug()}});
 $('fimg').addEventListener('change',async()=>{const f=$('fimg').files[0];if(!f)return;
   const img=new Image();img.onload=()=>{img.bb=alphaBox(img);cimg=img;$('crop').hidden=false;fitPhoto();cropOut();URL.revokeObjectURL(img.src)};
   img.onerror=()=>{$('ferr').textContent='לא ניתן לקרוא את התמונה'};img.src=URL.createObjectURL(f)});
