@@ -300,11 +300,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(coEl.class
 /* data */
 async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('שגיאה '+r.status));return j}
-async function load(){const r=await fetch(SB+'/rest/v1/people?select=*&order=ord.asc',{headers:{apikey:KEY}});if(!r.ok)throw new Error(r.status);
+async function load(){const r=await fetch(SB+'/rest/v1/people?select=*&order=ord.asc',{headers:{apikey:KEY}});if(!r.ok){let m='';try{const j=await r.json();m=j.message||j.code||''}catch(e){}throw new Error(r.status+' '+m)}
   people=await r.json();loaded=true;$('edit').hidden=false;render()}
 const save=async p=>{await rpc('save_person',{code,p});await load()};
 const del=async id=>{await rpc('delete_person',{code,pid:id});await load()};
-load().catch(()=>{chart.innerHTML='<div class="msg">לא ניתן לטעון את המבנה כרגע. נסו לרענן את הדף.</div>'});
+load().catch(e=>{chart.innerHTML='<div class="msg">לא ניתן לטעון את המבנה כרגע. נסו לרענן את הדף.<br><small style="opacity:.7;direction:ltr;display:inline-block"></small></div>';chart.querySelector('small').textContent=String(e&&e.message||e)});
 setInterval(()=>{if(!document.hidden&&!fo.classList.contains('on'))load().catch(()=>{})},60000);
 }
 </script>
