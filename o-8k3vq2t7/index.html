@@ -74,6 +74,9 @@ header{position:relative;overflow:hidden}
 .p h3{font-size:17px;font-weight:700;line-height:1.2}
 .p p{font-size:14px;color:var(--mute);margin-top:4px;line-height:1.3}
 .cnt{display:inline-flex;margin-top:12px;font-size:13px;color:var(--bg);background:var(--acc);border-radius:99px;padding:3px 12px;font-weight:700}
+.p.g .av,.av.g{background:conic-gradient(from 200deg,#2d6a1e,#5fb83c,#dcf7c8,#5fb83c,#2d6a1e)}
+.p.g .av div,.av.g div{color:#7fd257}
+.p.g .cnt:not(.ghost){background:linear-gradient(90deg,#3b8b27,#7ccf50);color:#fff}
 .cnt.ghost{background:transparent;color:var(--acc);border:1px dashed var(--line)}
 .ceo .p{width:240px;padding:24px 18px 20px}
 .ceo .av{width:120px;height:120px}
@@ -140,6 +143,7 @@ header{position:relative;overflow:hidden}
       <label>שם מלא<input id="fname" required autocomplete="off"></label>
       <label>תפקיד<input id="frole" required autocomplete="off"></label>
       <label id="ftierL">שכבה<select id="ftier"></select></label>
+      <label id="faccL">צבע מסגרת<select id="facc"><option value="">רגיל (צבע החברה)</option><option value="green">ירוק</option></select></label>
       <p class="err" id="ferr"></p>
       <div class="acts"><button class="btn acc" id="fsave">שמירה</button><button type="button" class="btn" id="fcancel">ביטול</button></div>
     </div>
@@ -192,7 +196,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(COS.some(c=
 
 const chart=$('chart');
 const card=p=>{const h=(p.team||[]).length;const open=h||editing;
-  return `<div class="p${open?' has':''}" data-id="${esc(p.id)}" ${open?`tabindex="0" role="button" aria-label="${esc(p.name+', '+p.role)}"`:''}>
+  return `<div class="p${open?' has':''}${p.accent==='green'?' g':''}" data-id="${esc(p.id)}" ${open?`tabindex="0" role="button" aria-label="${esc(p.name+', '+p.role)}"`:''}>
   ${editing?`<div class="tools"><button class="ic" data-act="edit" aria-label="עריכה">✎</button><button class="ic del" data-act="del" aria-label="מחיקה">✕</button></div>`:''}
   ${av(p)}<h3>${esc(p.name)}</h3><p>${esc(p.role)}</p>${h?`<span class="cnt">${h} עובדים</span>`:(editing?'<span class="cnt ghost">+ הוספת עובדים</span>':'')}</div>`};
 function render(){
@@ -215,7 +219,7 @@ const ov=$('ov'),ml=$('ml'),mq=$('mq');
 let cur=null,lastFocus=null;
 function drawModal(){
   const p=byId(cur);if(!p){ov.classList.remove('on');return}
-  const m=$('mav'),u=src(p.photo);m.textContent=u?'':ini(p.name);m.style.backgroundImage=u?`url('${u}')`:'';
+  $('mav').parentNode.classList.toggle('g',p.accent==='green');const m=$('mav'),u=src(p.photo);m.textContent=u?'':ini(p.name);m.style.backgroundImage=u?`url('${u}')`:'';
   $('mt').textContent=p.name;$('mr').textContent=p.role+' · '+(p.team||[]).length+' עובדים';
   $('addEmp').hidden=!editing;
   const t=mq.value.trim();const l=(p.team||[]).filter(e=>!t||(e.name+' '+e.role).includes(t));
@@ -250,7 +254,7 @@ fillTiers();
 function openForm(f){form=f;pendingImg=null;const top=f.kind==='top';
   $('ft').textContent=(f.data?'עריכת ':'הוספת ')+(top?'איש צוות':'עובד');
   $('fname').value=f.data?.name||'';$('frole').value=f.data?.role||'';$('fimg').value='';$('ferr').textContent='';
-  $('ftierL').hidden=!top;$('ftier').value=f.data?.tier||f.tier||'mgmt';
+  $('ftierL').hidden=!top;$('faccL').hidden=!top;$('facc').value=f.data?.accent||'';$('ftier').value=f.data?.tier||f.tier||'mgmt';
   $('fph').hidden=!top;$('fimg').closest('label').hidden=!assets;
   setPrev(src(f.data?.photo),f.data?.name);
   fo.classList.add('on');$('fname').focus()}
@@ -267,8 +271,9 @@ $('ff').addEventListener('submit',async e=>{e.preventDefault();
   try{
     if(form.kind==='top'){
       const photo=pendingImg||form.data?.photo||'';
-      if(form.data)await save({...form.data,name,role,photo,tier:$('ftier').value});
-      else await save({id:uid(),co,tier:$('ftier').value,name,role,photo,ord:Date.now(),team:[]});
+      const accent=$('facc').value;
+      if(form.data)await save({...form.data,name,role,photo,accent,tier:$('ftier').value});
+      else await save({id:uid(),co,tier:$('ftier').value,name,role,photo,accent,ord:Date.now(),team:[]});
     }else{
       const p=byId(cur);const team=[...(p.team||[])];
       if(form.data){const i=team.findIndex(x=>x.k===form.data.k);if(i>-1)team[i]={k:team[i].k,name,role}}
