@@ -71,6 +71,7 @@ header{position:relative;overflow:hidden}
 .p.has:hover,.p.has:focus-visible{transform:translateY(-4px);border-color:var(--acc);outline:none}
 .av{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,var(--r1),var(--acc),var(--r2),var(--acc),var(--r1))}
 .av div{width:100%;height:100%;border-radius:50%;background:var(--bg) center/cover;display:grid;place-items:center;font-weight:700;font-size:26px;color:var(--acc)}
+.av div.ph{background-color:#fff}
 .p h3{font-size:17px;font-weight:700;line-height:1.2}
 .p p{font-size:14px;color:var(--mute);margin-top:4px;line-height:1.3}
 .cnt{display:inline-flex;margin-top:12px;font-size:13px;color:var(--bg);background:var(--acc);border-radius:99px;padding:3px 12px;font-weight:700}
@@ -133,7 +134,7 @@ header{position:relative;overflow:hidden}
 .sug .av{width:34px;height:34px;margin:0;padding:2px;flex:none}.sug .av div{font-size:12px}
 .sug b{display:block;font-size:15px;line-height:1.2}.sug span{font-size:12px;color:var(--mute)}
 .crop{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.crop canvas{width:170px;height:170px;border-radius:50%;background:var(--bg);border:3px solid var(--acc);touch-action:none;cursor:grab;flex:none}
+.crop canvas{width:170px;height:170px;border-radius:50%;background:#fff;border:3px solid var(--acc);touch-action:none;cursor:grab;flex:none}
 .crop canvas:active{cursor:grabbing}
 .cctl{flex:1 1 160px;display:grid;gap:8px;font-size:13px;color:var(--mute)}
 .cctl input{width:100%;accent-color:var(--acc);padding:0;border:0;background:none}
@@ -198,7 +199,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ini=n=>String(n||'').replace(/["׳']/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
 const src=ph=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(ph||'')?ph:'';
-const av=p=>{const u=src(p.photo);return `<div class="av"><div${u?` style="background-image:url('${u}')"`:''}>${u?'':esc(ini(p.name))}</div></div>`};
+const av=p=>{const u=src(p.photo);return `<div class="av"><div${u?` class="ph" style="background-image:url('${u}')"`:''}>${u?'':esc(ini(p.name))}</div></div>`};
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 
@@ -239,7 +240,7 @@ const ov=$('ov'),ml=$('ml'),mq=$('mq');
 let cur=null,lastFocus=null;
 function drawModal(){
   const p=byId(cur);if(!p){ov.classList.remove('on');return}
-  $('mav').parentNode.classList.toggle('g',p.accent==='green');const m=$('mav'),u=src(p.photo);m.textContent=u?'':ini(p.name);m.style.backgroundImage=u?`url('${u}')`:'';
+  $('mav').parentNode.classList.toggle('g',p.accent==='green');const m=$('mav'),u=src(p.photo);m.classList.toggle('ph',!!u);m.textContent=u?'':ini(p.name);m.style.backgroundImage=u?`url('${u}')`:'';
   $('mt').textContent=p.name;$('mr').textContent=p.role+' · '+(p.team||[]).length+' עובדים';
   $('addEmp').hidden=!editing;
   const t=mq.value.trim();const l=(p.team||[]).filter(e=>!t||(e.name+' '+e.role).includes(t));
@@ -282,7 +283,7 @@ function openForm(f){form=f;hideSug();pendingTeam=null;$('fteam').hidden=true;pe
   $('fph').hidden=!top;$('fimg').closest('label').hidden=!assets;
   setPrev(src(f.data?.photo),f.data?.name);
   fo.classList.add('on');$('fname').focus()}
-const setPrev=(u,n)=>{const d=$('fav');d.style.backgroundImage=u?`url('${u}')`:'';d.textContent=u?'':ini(n||'')};
+const setPrev=(u,n)=>{const d=$('fav');d.classList.toggle('ph',!!u);d.style.backgroundImage=u?`url('${u}')`:'';d.textContent=u?'':ini(n||'')};
 const closeForm=()=>fo.classList.remove('on');
 $('fx').addEventListener('click',closeForm);$('fcancel').addEventListener('click',closeForm);
 $('fname').addEventListener('input',()=>{if(!pendingImg&&!form?.data?.photo)setPrev('',$('fname').value);suggest()});
