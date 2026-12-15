@@ -104,6 +104,7 @@ header{position:relative;overflow:hidden}
 .ov.on{display:flex}
 #fo,#co,#pc{z-index:20}
 .box{background:linear-gradient(180deg,var(--card),var(--bg));border:1px solid var(--line);border-radius:22px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:up .25s ease}
+#ov .box.g{--acc:#6fcf4a;--line:color-mix(in srgb,#6fcf4a 45%,transparent)}
 @keyframes up{from{transform:translateY(16px);opacity:0}}
 .bh{display:flex;gap:16px;align-items:center;padding:22px 22px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
 .bh .av{margin:0;width:72px;height:72px;flex:none}
@@ -248,7 +249,7 @@ const ov=$('ov'),ml=$('ml'),mq=$('mq');
 let cur=null,lastFocus=null;
 function drawModal(){
   const p=byId(cur);if(!p){ov.classList.remove('on');return}
-  $('mav').parentNode.classList.toggle('g',p.accent==='green');const m=$('mav'),u=src(p.photo);m.classList.toggle('ph',!!u);m.textContent=u?'':ini(p.name);m.style.backgroundImage=u?`url('${u}')`:'';
+  $('mav').parentNode.classList.toggle('g',p.accent==='green');ov.querySelector('.box').classList.toggle('g',p.accent==='green');const m=$('mav'),u=src(p.photo);m.classList.toggle('ph',!!u);m.textContent=u?'':ini(p.name);m.style.backgroundImage=u?`url('${u}')`:'';
   $('mt').textContent=p.name;$('mr').textContent=p.role+' · '+(p.team||[]).length+' עובדים';
   $('addEmp').hidden=!editing;
   const t=mq.value.trim();const l=(p.team||[]).filter(e=>!t||(e.name+' '+e.role).includes(t));
