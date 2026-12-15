@@ -91,9 +91,10 @@ header{position:relative;overflow:hidden}
 .ic{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1}
 .ic:hover,.ic:focus-visible{background:var(--acc);color:var(--bg);outline:none}
 .ic.del:hover,.ic.del:focus-visible{background:var(--red)}
-.add{border:1.5px dashed var(--line);background:transparent;display:grid;place-items:center;min-height:150px;color:var(--acc);cursor:pointer;font-weight:700}
-.add:hover,.add:focus-visible{border-color:var(--acc);outline:none}
-.add b{display:block;font-size:30px;line-height:1}
+.add{display:block;margin:14px auto 0;min-height:44px;padding:8px 20px;border-radius:99px;border:1.5px dashed var(--line);background:transparent;color:var(--acc);cursor:pointer;font-weight:700}
+.add:hover,.add:focus-visible{border-color:var(--acc);outline:none;background:rgba(255,255,255,.05)}
+.grip{position:absolute;top:6px;inset-inline-end:6px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;cursor:grab;touch-action:none;color:var(--acc);font-size:18px;line-height:1;letter-spacing:-2px}
+.grip:hover{background:var(--acc);color:var(--bg)}
 @media(max-width:600px){.p,.forum .p,.mentors .p{width:calc(50% - 8px)}.ceo .p{width:240px}}
 </style>
 <main class="chart wrap" id="chart"><div class="msg">טוען את המבנה…</div></main>
@@ -138,9 +139,13 @@ header{position:relative;overflow:hidden}
 .crop canvas:active{cursor:grabbing}
 .cctl{flex:1 1 160px;display:grid;gap:8px;font-size:13px;color:var(--mute)}
 .cctl input{width:100%;accent-color:var(--acc);padding:0;border:0;background:none}
-.chart.ed .p[data-id]{cursor:grab}
-.chart.ed .p.ghost{opacity:.35;border:2px dashed var(--acc)}
-.chart.ed .p.chosen{transform:scale(1.04);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.chart.ed{-webkit-user-select:none;user-select:none}
+.chart.ed .row{min-height:120px;border-radius:20px;padding:8px;transition:background .2s,outline-color .2s;outline:1.5px dashed transparent}
+.chart.drag .row{outline-color:var(--line);background:rgba(255,255,255,.03)}
+.chart.drag .row.over{outline-color:var(--acc);background:rgba(255,255,255,.07)}
+.chart.ed .p.ghost{opacity:.3;border:2px dashed var(--acc)}
+.chart.ed .p.ghost>*{visibility:hidden}
+.drag-clone{transform:rotate(2deg) scale(1.05);box-shadow:0 24px 50px rgba(0,0,0,.5)!important;opacity:.95!important;border-color:var(--acc)!important}
 .list.ed .e{cursor:grab}.list .e.ghost{opacity:.35}
 </style>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt">
@@ -216,7 +221,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(COS.some(c=
 const chart=$('chart');
 const card=p=>{const h=(p.team||[]).length;const open=h||editing;
   return `<div class="p${open?' has':''}${p.accent==='green'?' g':''}" data-id="${esc(p.id)}" ${open?`tabindex="0" role="button" aria-label="${esc(p.name+', '+p.role)}"`:''}>
-  ${editing?`<div class="tools"><button class="ic" data-act="edit" aria-label="עריכה">✎</button><button class="ic del" data-act="del" aria-label="מחיקה">✕</button></div>`:''}
+  ${editing?`<span class="grip" title="גררו כדי להזיז" aria-hidden="true">⋮⋮</span><div class="tools"><button class="ic" data-act="edit" aria-label="עריכה">✎</button><button class="ic del" data-act="del" aria-label="מחיקה">✕</button></div>`:''}
   ${av(p)}<h3>${esc(p.name)}</h3><p>${esc(p.role)}</p>${h?`<span class="cnt">${h} עובדים</span>`:(editing?'<span class="cnt ghost">+ הוספת עובדים</span>':'')}</div>`};
 function render(){
   if(!loaded)return;
@@ -226,11 +231,14 @@ function render(){
     const l=mine.filter(p=>p.tier===t.k);
     if(!l.length&&!editing)continue;
     if(!first)html+='<div class="stem"></div>';first=false;
-    html+=`<section class="tier ${t.k}"><h2>${t.n}</h2><div class="row" data-tier="${t.k}">${l.map(card).join('')}${editing?`<button class="p add" data-add="${t.k}"><span><b>+</b>הוספה ל${t.n}</span></button>`:''}</div></section>`;
+    html+=`<section class="tier ${t.k}"><h2>${t.n}</h2><div class="row" data-tier="${t.k}">${l.map(card).join('')}</div>${editing?`<button class="add" data-add="${t.k}">+ הוספה ל${t.n}</button>`:''}</section>`;
   }
   chart.innerHTML=html||'<div class="msg">עדיין לא הוזנו אנשים לחברה זו</div>';
   chart.classList.toggle('ed',editing);
-  if(editing&&window.Sortable)for(const r of chart.querySelectorAll('.row'))Sortable.create(r,{group:'tiers',draggable:'.p[data-id]',filter:'.tools',preventOnFilter:false,animation:180,delay:160,delayOnTouchOnly:true,ghostClass:'ghost',chosenClass:'chosen',onEnd:reorder});
+  if(editing&&window.Sortable)for(const r of chart.querySelectorAll('.row'))Sortable.create(r,{group:'tiers',draggable:'.p[data-id]',handle:'.grip',animation:200,easing:'cubic-bezier(.2,.8,.2,1)',forceFallback:true,fallbackClass:'drag-clone',fallbackOnBody:true,ghostClass:'ghost',swapThreshold:.6,emptyInsertThreshold:60,scroll:true,scrollSensitivity:90,scrollSpeed:14,bubbleScroll:true,
+    onStart:()=>chart.classList.add('drag'),
+    onMove:ev=>{for(const x of chart.querySelectorAll('.row.over'))x.classList.remove('over');ev.to.classList.add('over')},
+    onEnd:ev=>{chart.classList.remove('drag');for(const x of chart.querySelectorAll('.row.over'))x.classList.remove('over');reorder(ev)}});
   if(ov.classList.contains('on'))drawModal();
 }
 const byId=id=>people.find(p=>p.id===id);
@@ -246,9 +254,9 @@ function drawModal(){
   const t=mq.value.trim();const l=(p.team||[]).filter(e=>!t||(e.name+' '+e.role).includes(t));
   ml.classList.toggle('ed',editing&&!t);
   ml.innerHTML=l.length?l.map(e=>`<div class="e" data-k="${esc(e.k)}"><div><b>${esc(e.name)}</b><span>${esc(e.role)}</span></div>${editing?`<div class="tools"><button class="ic" data-act="eedit" aria-label="עריכה">✎</button><button class="ic del" data-act="edel" aria-label="מחיקה">✕</button></div>`:''}</div>`).join(''):`<div class="none">${(p.team||[]).length?'לא נמצאו עובדים':'אין עדיין עובדים בצוות'}</div>`;
-  if(editing&&!t&&window.Sortable&&l.length>1)Sortable.create(ml,{draggable:'.e',filter:'.tools',preventOnFilter:false,animation:160,delay:160,delayOnTouchOnly:true,ghostClass:'ghost',onEnd:async()=>{
+  if(editing&&!t&&window.Sortable&&l.length>1)Sortable.create(ml,{draggable:'.e',filter:'.tools',preventOnFilter:false,animation:180,delay:160,delayOnTouchOnly:true,forceFallback:true,fallbackClass:'drag-clone',ghostClass:'ghost',onEnd:async()=>{
     const keys=[...ml.querySelectorAll('.e')].map(e=>e.dataset.k);const q=byId(cur);const team=keys.map(k=>q.team.find(x=>x.k===k)).filter(Boolean);
-    try{await save({...q,team})}catch(err){ask('השמירה נכשלה',errText(err),null);load()}}});
+    try{await setTeam(q,team)}catch(err){ask('השמירה נכשלה',errText(err),null);load()}}});
 }
 const openModal=(id,el)=>{cur=id;lastFocus=el;mq.value='';drawModal();ov.classList.add('on');$('mx').focus()};
 const closeModal=()=>{ov.classList.remove('on');lastFocus&&lastFocus.focus()};
@@ -265,7 +273,7 @@ $('cyes').addEventListener('click',async()=>{coEl.classList.remove('on');try{awa
 
 /* edit code */
 const pc=$('pc');
-const setEditing=v=>{editing=v;if(!v)code='';const b=$('edit');b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.textContent=v?'סיום עריכה':'מצב עריכה';$('sub').textContent=v?'מצב עריכה: גררו כרטיס כדי לשנות מיקום או שכבה':'לחיצה על מנהל פותחת את הצוות שלו';render()};
+const setEditing=v=>{editing=v;if(!v)code='';const b=$('edit');b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.textContent=v?'סיום עריכה':'מצב עריכה';$('sub').textContent=v?'מצב עריכה: גררו כרטיס בעזרת ⋮⋮ כדי לשנות מיקום או שכבה':'לחיצה על מנהל פותחת את הצוות שלו';render()};
 $('edit').addEventListener('click',()=>{if(editing)return setEditing(false);$('pcode').value='';$('perr').textContent='';pc.classList.add('on');$('pcode').focus()});
 $('pno').addEventListener('click',()=>pc.classList.remove('on'));
 $('pf').addEventListener('submit',async e=>{e.preventDefault();
@@ -323,13 +331,14 @@ $('ff').addEventListener('submit',async e=>{e.preventDefault();
     if(form.kind==='top'){
       const photo=pendingImg||form.data?.photo||'';
       const accent=$('facc').value;
-      if(form.data){const team=pendingTeam&&!(form.data.team||[]).length?pendingTeam:form.data.team||[];await save({...form.data,name,role,photo,accent,team,tier:$('ftier').value})}
-      else await save({id:uid(),co,tier:$('ftier').value,name,role,photo,accent,ord:Date.now(),team:pendingTeam||[]});
+      const tier=$('ftier').value;
+      if(form.data){const team=pendingTeam&&!(form.data.team||[]).length?pendingTeam:form.data.team||[];await editCard(form.data,{name,role,photo,accent,team,tier})}
+      else{let team=pendingTeam||[];if(!team.length&&tier!=='ceo'){const w=linked(name).find(c=>(c.team||[]).length);if(w)team=w.team.map(e=>({...e}))}
+        await save({id:uid(),co,tier,name,role,photo:photo||(tier!=='ceo'&&linked(name).map(c=>c.photo).find(src))||'',accent,ord:Date.now(),team})}
     }else{
       const p=byId(cur);const team=[...(p.team||[])];
-      if(form.data){const i=team.findIndex(x=>x.k===form.data.k);if(i>-1)team[i]={k:team[i].k,name,role}}
-      else team.push({k:uid(),name,role});
-      await save({...p,team});
+      if(form.data){const i=team.findIndex(x=>x.k===form.data.k);if(i>-1)team[i]={k:team[i].k,name,role};await setTeam(p,team,{old:form.data.name,name,role})}
+      else{team.push({k:uid(),name,role});await setTeam(p,team)}
     }
     closeForm();
   }catch(err){$('ferr').textContent='השמירה נכשלה: '+errText(err)}
@@ -349,10 +358,34 @@ chart.addEventListener('click',e=>{
 chart.addEventListener('keydown',e=>{if(e.target.matches('.p.has')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click()}});
 ml.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const p=byId(cur);const k=b.closest('.e').dataset.k;const emp=(p.team||[]).find(x=>x.k===k);
   if(b.dataset.act==='eedit')openForm({kind:'emp',data:emp});
-  else ask('למחוק את '+emp.name+'?','העובד יוסר מהצוות של '+p.name+'.',()=>save({...p,team:p.team.filter(x=>x.k!==k)}));
+  else ask('למחוק את '+emp.name+'?','העובד יוסר מהצוות של '+p.name+'.',()=>setTeam(p,p.team.filter(x=>x.k!==k)));
 });
 $('addEmp').addEventListener('click',()=>openForm({kind:'emp'}));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(coEl.classList.contains('on'))coEl.classList.remove('on');else if(pc.classList.contains('on'))pc.classList.remove('on');else if(fo.classList.contains('on'))closeForm();else if(ov.classList.contains('on'))closeModal()});
+
+/* linked people: same name = same person (CEO-tier cards stay independent) */
+const nk=n=>String(n||'').trim().replace(/\s+/g,' ');
+const isSample=n=>/^(שם לדוגמה|עובד\/ת \d+|חניך\/ה \d+)$/.test(nk(n));
+const linked=(name,ex)=>isSample(name)?[]:people.filter(c=>c.tier!=='ceo'&&c.id!==ex&&nk(c.name)===nk(name));
+function work(){const W=new Map();const get=id=>W.get(id)||JSON.parse(JSON.stringify(byId(id)));const put=d=>W.set(d.id,d);return{W,get,put}}
+function renameAll(w,oldName,name,role,exceptCard){
+  if(isSample(oldName))return;
+  for(const c of people){const d=w.get(c.id);let ch=false;
+    d.team=(d.team||[]).map(e=>{if(nk(e.name)===nk(oldName)&&(e.name!==name||e.role!==role)){ch=true;return{...e,name,role}}return e});
+    if(c.tier!=='ceo'&&c.id!==exceptCard&&nk(d.name)===nk(oldName)&&(d.name!==name||d.role!==role)){d.name=name;d.role=role;ch=true}
+    if(ch)w.put(d)}}
+function syncTeam(w,card){if(card.tier==='ceo')return;const t=w.get(card.id).team;for(const c of linked(card.name,card.id)){const d=w.get(c.id);if(JSON.stringify(d.team)!==JSON.stringify(t)){d.team=t.map(e=>({...e}));w.put(d)}}}
+const EDMSG='מצב עריכה: גררו כרטיס בעזרת ⋮⋮ כדי לשנות מיקום או שכבה';
+async function flush(w){$('sub').textContent='שומר…';try{for(const d of w.W.values())await rpc('save_person',{code,p:d})}finally{await load();if(editing)$('sub').textContent=EDMSG}}
+async function editCard(old,f){const w=work();const d=w.get(old.id);Object.assign(d,f);w.put(d);
+  if(f.tier!=='ceo'&&old.tier!=='ceo'){
+    for(const c of linked(old.name,old.id)){const x=w.get(c.id);x.name=f.name;x.role=f.role;if(f.photo&&f.photo!==old.photo)x.photo=f.photo;w.put(x)}
+    renameAll(w,old.name,f.name,f.role,old.id);
+    syncTeam(w,old)}
+  await flush(w)}
+async function setTeam(p,team,ren){const w=work();const d=w.get(p.id);d.team=team;w.put(d);
+  if(ren)renameAll(w,ren.old,ren.name,ren.role,null);
+  syncTeam(w,p);await flush(w)}
 
 /* reorder */
 async function reorder(){
@@ -364,7 +397,7 @@ async function reorder(){
   $('sub').textContent='שומר את הסדר החדש…';
   try{for(const p of ch)await rpc('save_person',{code,p});await load()}
   catch(err){ask('השמירה נכשלה',errText(err),null);load()}
-  finally{if(editing)$('sub').textContent='מצב עריכה: גררו כרטיס כדי לשנות מיקום או שכבה'}
+  finally{if(editing)$('sub').textContent='מצב עריכה: גררו כרטיס בעזרת ⋮⋮ כדי לשנות מיקום או שכבה'}
 }
 
 /* photo framing */
