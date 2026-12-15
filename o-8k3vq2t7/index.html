@@ -198,7 +198,7 @@ header{position:relative;overflow:hidden}
 {
 const SB='https://rqccfpxefnedrabvyset.supabase.co',KEY='sb_publishable_dAfL_kLVDWR7U18ctbf8Pw_xUpoxkx6';
 const COS=[{k:'kopell',n:'Kopell Group'},{k:'mediho',n:'MediWho'},{k:'jobbit',n:'Jobbit'}];
-const CEO={kopell:'מנכ"ל',mediho:'בעלים ומייסד',jobbit:'מנכ"לים'};
+const CEO={kopell:'מנכ"ל ובעלים',mediho:'בעלים ומייסד',jobbit:'מנכ"לים'};
 const TIERS=[{k:'ceo',n:'מנכ"ל'},{k:'mgmt',n:'הנהלה'},{k:'forum',n:'פורום מנהלים'},{k:'mentors',n:'מנטורים'}];
 const fillTiers=()=>{TIERS[0].n=CEO[co];TIERS[3].n=co==='jobbit'?'מנהלי מכירות':'מנטורים';const f=document.getElementById('ftier');if(f)f.innerHTML=TIERS.map(t=>`<option value="${t.k}">${t.n}</option>`).join('')};
 const $=id=>document.getElementById(id);
